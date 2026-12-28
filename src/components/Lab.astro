@@ -1,0 +1,202 @@
+---
+import { pairs } from '../lib/cable.ts';
+
+type XY = [number, number];
+interface Node { x: number; y: number; w?: number; name: string; sub: string; href?: string; on: string[]; out?: boolean }
+interface Link { route: 'login' | 'metric' | 'visit'; n: number; pts: XY[]; badge: XY }
+
+const routes = [
+  { id: 'login', label: 'a break-in attempt', colour: pairs.orange, steps: ['A bot finds the server and tries a password.', 'Cowrie plays along and records what it types.', 'Alloy sends the log to Loki.', 'I read the session in Grafana.'] },
+  { id: 'metric', label: 'a warning', colour: pairs.green, steps: ['Exporters publish numbers about the host, the containers and Proxmox.', 'Prometheus collects them, and Grafana draws them.', 'When a rule is broken, Alertmanager takes over.', 'I get a message on Discord.'] },
+  { id: 'visit', label: 'me, away from home', colour: pairs.blue, steps: ['I connect through a WireGuard tunnel.', 'Pi-hole looks up the name I asked for.', 'The reverse proxy finds the right service.', 'My notes open in BookStack.'] },
+] as const;
+
+const W = 118, H = 52;
+const wide = {
+  id: 'wide', size: [1120, 500], nw: W,
+  server: [185, 28, 785, 446], title: [205, 55], name: 'My server, a Dell OptiPlex running Proxmox', vents: 850,
+  zones: [
+    { r: [203, 84, 280, 122], label: 'Honeypot, kept apart', cls: 'apart' },
+    { r: [203, 236, 280, 216], label: 'Small containers', cls: '' },
+    { r: [515, 84, 437, 368], label: 'Virtual machine for Docker', cls: '' },
+  ],
+  nodes: [
+    { x: 1, y: 130, name: 'Anyone', sub: 'on the internet', on: ['login'], out: true },
+    { x: 1, y: 290, name: 'Me', sub: 'away from home', on: ['visit'], out: true },
+    { x: 217, y: 130, name: 'Cowrie', sub: 'fake SSH server', on: ['login'] },
+    { x: 351, y: 130, name: 'Alloy', sub: 'ships the logs', on: ['login'] },
+    { x: 217, y: 290, name: 'WireGuard', sub: 'VPN', on: ['visit'] },
+    { x: 351, y: 290, name: 'Pi-hole', sub: 'DNS and DHCP', on: ['visit'] },
+    { x: 217, y: 380, w: 252, name: 'Nginx Proxy Manager', sub: 'reverse proxy', on: ['visit'] },
+    { x: 531, y: 130, name: 'Loki', sub: 'keeps logs', on: ['login'] },
+    { x: 675, y: 130, name: 'Grafana', sub: 'dashboards', on: ['login', 'metric'] },
+    { x: 531, y: 250, name: 'Exporters', sub: 'publish metrics', on: ['metric'] },
+    { x: 675, y: 250, name: 'Prometheus', sub: 'keeps metrics', on: ['metric'] },
+    { x: 819, y: 250, name: 'Alertmanager', sub: 'sends alerts', on: ['metric'] },
+    { x: 531, y: 380, name: 'BookStack', sub: 'my notes', on: ['visit'] },
+    { x: 675, y: 380, name: 'Seafile', sub: 'my files', on: [] },
+    { x: 819, y: 380, name: 'Kiwix', sub: 'offline wiki', on: [] },
+    { x: 1001, y: 250, name: 'Discord', sub: 'private channel', on: ['metric'], out: true },
+  ] as Node[],
+  links: [
+    { route: 'login', n: 1, pts: [[118, 156], [217, 156]], badge: [152, 156] },
+    { route: 'login', n: 2, pts: [[335, 156], [351, 156]], badge: [343, 192] },
+    { route: 'login', n: 3, pts: [[469, 156], [531, 156]], badge: [500, 156] },
+    { route: 'login', n: 4, pts: [[649, 156], [675, 156]], badge: [662, 192] },
+    { route: 'metric', n: 1, pts: [[649, 276], [675, 276]], badge: [662, 312] },
+    { route: 'metric', n: 2, pts: [[734, 250], [734, 182]], badge: [734, 216] },
+    { route: 'metric', n: 3, pts: [[793, 276], [819, 276]], badge: [806, 312] },
+    { route: 'metric', n: 4, pts: [[937, 276], [1002, 276]], badge: [986, 276] },
+    { route: 'visit', n: 1, pts: [[118, 316], [217, 316]], badge: [152, 316] },
+    { route: 'visit', n: 2, pts: [[335, 316], [351, 316]], badge: [343, 352] },
+    { route: 'visit', n: 3, pts: [[410, 342], [410, 380]], badge: [410, 361] },
+    { route: 'visit', n: 4, pts: [[469, 406], [531, 406]], badge: [500, 406] },
+  ] as Link[],
+};
+const L = 32, R = 206, N = 142;
+const tall = {
+  id: 'tall', size: [380, 888], nw: N,
+  server: [4, 92, 372, 706], title: [20, 118], name: 'My server, running Proxmox', vents: 262,
+  zones: [
+    { r: [18, 142, 170, 200], label: 'Honeypot, kept apart', cls: 'apart' },
+    { r: [192, 142, 170, 272], label: 'Small containers', cls: '' },
+    { r: [18, 428, 344, 354], label: 'Virtual machine for Docker', cls: '' },
+  ],
+  nodes: [
+    { x: L, y: 4, name: 'Anyone', sub: 'on the internet', on: ['login'], out: true },
+    { x: R, y: 4, name: 'Me', sub: 'away from home', on: ['visit'], out: true },
+    { x: L, y: 186, name: 'Cowrie', sub: 'fake SSH server', on: ['login'] },
+    { x: L, y: 272, name: 'Alloy', sub: 'ships the logs', on: ['login'] },
+    { x: R, y: 186, name: 'WireGuard', sub: 'VPN', on: ['visit'] },
+    { x: R, y: 266, name: 'Pi-hole', sub: 'DNS and DHCP', on: ['visit'] },
+    { x: R, y: 346, name: 'Nginx Proxy', sub: 'reverse proxy', on: ['visit'] },
+    { x: R, y: 470, name: 'BookStack', sub: 'my notes', on: ['visit'] },
+    { x: L, y: 550, name: 'Loki', sub: 'keeps logs', on: ['login'] },
+    { x: R, y: 550, name: 'Grafana', sub: 'dashboards', on: ['login', 'metric'] },
+    { x: L, y: 634, name: 'Exporters', sub: 'publish metrics', on: ['metric'] },
+    { x: R, y: 634, name: 'Prometheus', sub: 'keeps metrics', on: ['metric'] },
+    { x: L, y: 716, name: 'Seafile, Kiwix', sub: 'files, offline wiki', on: [] },
+    { x: R, y: 716, name: 'Alertmanager', sub: 'sends alerts', on: ['metric'] },
+    { x: R, y: 832, name: 'Discord', sub: 'private channel', on: ['metric'], out: true },
+  ] as Node[],
+  links: [
+    { route: 'login', n: 1, pts: [[103, 56], [103, 186]], badge: [103, 76] },
+    { route: 'login', n: 2, pts: [[103, 238], [103, 272]], badge: [103, 255] },
+    { route: 'login', n: 3, pts: [[103, 324], [103, 550]], badge: [103, 386] },
+    { route: 'login', n: 4, pts: [[174, 576], [206, 576]], badge: [190, 576] },
+    { route: 'metric', n: 1, pts: [[174, 660], [206, 660]], badge: [190, 660] },
+    { route: 'metric', n: 2, pts: [[277, 634], [277, 602]], badge: [277, 618] },
+    { route: 'metric', n: 3, pts: [[277, 686], [277, 716]], badge: [277, 701] },
+    { route: 'metric', n: 4, pts: [[277, 768], [277, 832]], badge: [277, 814] },
+    { route: 'visit', n: 1, pts: [[277, 56], [277, 186]], badge: [277, 76] },
+    { route: 'visit', n: 2, pts: [[277, 238], [277, 266]], badge: [277, 252] },
+    { route: 'visit', n: 3, pts: [[277, 318], [277, 346]], badge: [277, 332] },
+    { route: 'visit', n: 4, pts: [[277, 398], [277, 470]], badge: [277, 443] },
+  ] as Link[],
+};
+const d = (pts: XY[]) => `M${pts.map((p) => p.join(' ')).join('L')}`;
+---
+<div class="lab">
+  <fieldset>
+    <legend>Follow</legend>
+    {routes.map((r, i) => (
+      <label style={`--c:${r.colour}`}><input type="radio" name="route" value={r.id} checked={i === 0} /><span>{r.label}</span></label>
+    ))}
+  </fieldset>
+  {[wide, tall].map((v) => (
+    <svg class={`map ${v.id}`} viewBox={`0 0 ${v.size[0]} ${v.size[1]}`} role="img" aria-label="Drawing of my server and what runs on it. The steps of each path are listed below it.">
+      <rect class="server" x={v.server[0]} y={v.server[1]} width={v.server[2]} height={v.server[3]} rx="10" />
+      <path class="panel" d={`M${v.server[0]} ${v.server[1]! + 42}v-32a10 10 0 0 1 10-10h${v.server[2]! - 20}a10 10 0 0 1 10 10v32z`} />
+      {Array.from({ length: 9 }, (_, i) => <path class="vent" d={`M${v.vents + i * 8} ${v.server[1]! + 14}v14`} />)}
+      <circle class="power" cx={v.vents + 90} cy={v.server[1]! + 21} r="5" />
+      {v.id === 'wide'
+        ? <g class="body"><path d="M215 474h48v9h-48zM892 474h48v9h-48z" /><path d="M184 391h15v46h-15z" /><path class="link" d="M188 384h7v4h-7z" /><path class="busy" d="M188 440h7v4h-7z" /></g>
+        : <g class="body"><path d="M8 785h44v14h-44z" /><path class="link" d="M56 789h5v7h-5z" /><path class="busy" d="M64 789h5v7h-5z" /></g>}
+      <circle data-port={v.id} cx={v.id === 'wide' ? 186 : 30} cy={v.id === 'wide' ? 414 : 797} r=".5" fill="none" />
+      {v.zones.map((z) => (
+        <g class={`zone ${z.cls}`}>
+          <rect x={z.r[0]} y={z.r[1]} width={z.r[2]} height={z.r[3]} rx="6" />
+        </g>
+      ))}
+      {v.links.map((l) => <path class="idle" d={d(l.pts)} />)}
+      {routes.map((r) => (
+        <g class={`run r-${r.id}`} style={`--c:${r.colour}`}>
+          {v.links.filter((l) => l.route === r.id).map((l) => <path d={d(l.pts)} pathLength="1" style={`--i:${l.n - 1}`} />)}
+        </g>
+      ))}
+      <text class="title" x={v.title[0]} y={v.title[1]}>{v.name}</text>
+      {v.zones.map((z) => <text class={`label ${z.cls}`} x={z.r[0]! + 14} y={z.r[1]! + 27}>{z.label}</text>)}
+      {v.nodes.map((n) => {
+        const w = n.w ?? v.nw;
+        return (
+          <g class:list={['node', n.out && 'out', n.on.map((r) => `on-${r}`)]}>
+            <rect x={n.x} y={n.y} width={w} height={H} rx="4" />
+            <text x={n.x + 12} y={n.y + 23}>{n.name}</text>
+            <text class="sub" x={n.x + 12} y={n.y + 40}>{n.sub}</text>
+          </g>
+        );
+      })}
+      {routes.map((r) => (
+        <g class={`run r-${r.id}`} style={`--c:${r.colour}`}>
+          {v.links.filter((l) => l.route === r.id).map((l) => (
+            <g class="badge" style={`--i:${l.n - 1}`}><circle cx={l.badge[0]} cy={l.badge[1]} r="10" /><text x={l.badge[0]} y={l.badge[1] + 4.5}>{l.n}</text></g>
+          ))}
+        </g>
+      ))}
+    </svg>
+  ))}
+  <div class="below">
+    <div class="captions">
+    {routes.map((r) => <ol class={`steps s-${r.id}`} style={`--c:${r.colour}`}>{r.steps.map((s) => <li>{s}</li>)}</ol>)}
+    </div>
+    <slot />
+  </div>
+</div>
+<style>
+  .lab { margin:0; }
+  fieldset { border:0; margin:0 0 1.25rem; padding:0; display:flex; flex-wrap:wrap; align-items:baseline; gap:.35rem 1.4rem; font:500 1rem/1.5 var(--sans); }
+  legend { float:left; padding:0; margin-right:-.6rem; color:var(--muted); font-weight:400; }
+  label { cursor:pointer; padding:.2rem 0; }
+  input { position:absolute; opacity:0; }
+  label span { padding-bottom:.15rem; border-bottom:3px solid var(--line); }
+  label:hover span { border-color:var(--c); }
+  input:checked + span { color:var(--c); border-color:var(--c); }
+  input:focus-visible + span { outline:2px solid var(--ink); outline-offset:4px; }
+  .map { display:block; width:100%; height:auto; font-family:var(--sans); }
+  .wide { display:none; }
+  .tall { max-width:27rem; }
+  @media (min-width:62em) { .wide { display:block; } .tall { display:none; } }
+  .server { fill:var(--mist); }
+  .title,.label { paint-order:stroke; stroke-width:7px; stroke-linejoin:round; }
+  .title { font-size:15px; font-weight:600; fill:var(--ink); stroke:var(--panel); }
+  .panel { fill:var(--panel); }
+  .vent { stroke:#8DA0AC; stroke-width:3; stroke-linecap:round; }
+  .power { fill:#2FA565; stroke:#fff; stroke-width:2; }
+  .body path { fill:#5F717D; }
+  .body .link { fill:#2FA565; }
+  .body .busy { fill:#E0A021; }
+  .label { font-size:13px; fill:var(--muted); stroke:var(--zone); }
+  .zone rect { fill:var(--zone); }
+  .apart rect { stroke:var(--ink); stroke-width:1.5; stroke-dasharray:5 4; }
+  .node rect { fill:#fff; stroke:var(--line); stroke-width:1; transition:stroke .2s; }
+  .node text { font-size:15px; font-weight:600; fill:var(--ink); }
+  .node .sub { font-size:12.5px; font-weight:400; fill:var(--muted); }
+  .out rect { fill:none; stroke:var(--ink); }
+  .idle { stroke:var(--line); stroke-width:1.5; fill:none; }
+  .run { opacity:0; }
+  .run path { fill:none; stroke:var(--c); stroke-width:4; stroke-dasharray:1; stroke-dashoffset:1; }
+  .badge circle { fill:var(--c); }
+  .badge text { font-size:12.5px; font-weight:600; fill:#fff; text-anchor:middle; }
+  .badge { opacity:0; }
+  .captions { display:grid; padding-top:1.5rem; }
+  .steps { grid-area:1 / 1; display:grid; visibility:hidden; align-content:start; margin:0; padding:0; list-style:none; counter-reset:s; font:1rem/1.45 var(--sans); gap:.6rem 2rem; }
+  .steps li { counter-increment:s; position:relative; padding-left:2rem; }
+  .steps li::before { content:counter(s); position:absolute; left:0; top:.08rem; width:1.35rem; height:1.35rem; border-radius:50%; background:var(--c); color:#fff; font-weight:600; font-size:.82rem; line-height:1.35rem; text-align:center; }
+  @media (min-width:62em) { .steps { grid-template-columns:repeat(4,1fr); } }
+  .lab:has([value=login]:checked) .r-login, .lab:has([value=metric]:checked) .r-metric, .lab:has([value=visit]:checked) .r-visit { opacity:1; }
+  .lab:has([value=login]:checked) .s-login, .lab:has([value=metric]:checked) .s-metric, .lab:has([value=visit]:checked) .s-visit { visibility:visible; }
+  .lab:has([value=login]:checked) .r-login path, .lab:has([value=metric]:checked) .r-metric path, .lab:has([value=visit]:checked) .r-visit path { stroke-dashoffset:0; transition:stroke-dashoffset .3s calc(var(--i) * .3s) linear; }
+  .lab:has([value=login]:checked) .r-login .badge, .lab:has([value=metric]:checked) .r-metric .badge, .lab:has([value=visit]:checked) .r-visit .badge { opacity:1; transition:opacity .15s calc(var(--i) * .3s); }
+  .lab:has([value=login]:checked) .on-login rect, .lab:has([value=metric]:checked) .on-metric rect, .lab:has([value=visit]:checked) .on-visit rect { stroke:var(--ink); stroke-width:1.75; }
+  @media (prefers-reduced-motion:reduce) { .run path, .badge, .node rect { transition:none !important; } }
+</style>

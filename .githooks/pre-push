@@ -1,0 +1,12 @@
+#!/bin/sh
+# Stops drafts and private details from reaching the public repository. Turned on by "npm install".
+head=$(git rev-parse HEAD)
+while read -r _ sha _ _; do
+  case $sha in *[!0]*) ;; *) continue ;; esac                      # a branch being deleted
+  git cat-file -e "$sha:package.json" 2>/dev/null || continue  # the hand-made website
+  if [ "$(git rev-parse "$sha^{commit}")" != "$head" ] || [ -n "$(git status --porcelain)" ]; then
+    echo "Only what is checked out and committed can be checked. Commit or switch first, then push." >&2; exit 1
+  fi
+  check=1
+done
+[ -z "$check" ] || npm run -s build

@@ -1,0 +1,42 @@
+---
+import '@fontsource-variable/newsreader/opsz.css';
+import '@fontsource-variable/newsreader/opsz-italic.css';
+import '@fontsource-variable/hanken-grotesk/index.css';
+import '@fontsource/ibm-plex-mono/400.css';
+import '../styles/global.css';
+import { getCollection, getEntry } from 'astro:content';
+import { person } from '../lib/person.ts';
+interface Props { title: string; description: string; home?: boolean }
+const { title, description, home = false } = Astro.props;
+const hasNotes = (await getCollection('notes')).length > 0;
+const { draft_notice } = (await getEntry('home', 'home'))!.data;
+const url = new URL(Astro.url.pathname, Astro.site);
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={url} />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={url} />
+    <meta property="og:image" content={new URL('/share.png', Astro.site)} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#FAFBFC" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    {draft_notice && <aside class="notice" aria-label="Draft"><p>This website is a draft. I’m still revising it.</p></aside>}
+    <header class="top">
+      {home ? <span class="who">{person.handle}</span> : <a class="who" href="/">{person.name}</a>}
+      <nav aria-label="Main"><a href="/#projects">Projects</a>{hasNotes && <a href="/notes/">Notes</a>}<a href="/#contact">Contact</a></nav>
+    </header>
+    <slot />
+    <footer class="end"><p>Website designed and built with Claude. The projects and notes are mine unless a page says otherwise.</p></footer>
+  </body>
+</html>

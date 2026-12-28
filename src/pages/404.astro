@@ -1,0 +1,12 @@
+---
+import Base from '../layouts/Base.astro';
+import { elbow, twist } from '../lib/cable.ts';
+const loose = twist(elbow(114, 250, 26, 196), { pair: 'blue', ground: '#FAFBFC', ends: 13 });
+---
+<Base title="Page not found" description="This page doesn’t exist.">
+  <main id="main" class="wrap doc">
+    <svg class="feed" viewBox="0 0 200 270" fill="none" aria-hidden="true" set:html={loose} />
+    <header><h1>Nothing is connected here</h1><p class="lead">This page doesn’t exist, or it has moved.</p></header>
+    <p><a href="/">Go to the home page</a></p>
+  </main>
+</Base>

@@ -1,0 +1,23 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { across, elbow, pitch, twist, uri } from '../../lib/cable.ts';
+export async function getStaticPaths() {
+  return (await getCollection('projects')).map((project) => ({ params: { id: project.id }, props: { project } }));
+}
+const { project } = Astro.props, p = project.data, ground = '#FAFBFC';
+const { Content } = await render(project);
+const feed = twist(elbow(114, 250, 26, 196), { pair: p.pair, ground, ends: 13 });
+const wire = uri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${pitch[p.pair]} 18" fill="none">${twist(across(9, pitch[p.pair]), { pair: p.pair, ground })}</svg>`);
+---
+<Base title={`${p.title}: a project by Cosmin Ion`} description={p.summary}>
+  <main id="main" class="wrap doc" style={`--c:var(--${p.pair});--wire:${wire}`}>
+    <svg class="feed" viewBox="0 0 200 270" fill="none" aria-hidden="true" set:html={feed} />
+    <header><h1>{p.title}</h1><p class="lead">{p.what}</p></header>
+    <dl class="sheet">
+      {p.sheet.map((s) => <div><dt>{s.label}</dt><dd>{s.text}</dd></div>)}
+      {p.source && <div><dt>Source</dt><dd><a href={p.source}>{p.source.replace('https://', '')}</a></dd></div>}
+    </dl>
+    <Content />
+  </main>
+</Base>

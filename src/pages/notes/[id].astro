@@ -1,0 +1,21 @@
+---
+import { getCollection, getEntry, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { bySubject, day } from '../../lib/notes.ts';
+export async function getStaticPaths() {
+  return bySubject(await getCollection('notes')).flatMap(([, all]) => all.map((note, i) => ({ params: { id: note.id }, props: { note, next: all[i + 1] } })));
+}
+const { note, next } = Astro.props, { Content } = await render(note);
+const { course } = (await getEntry('home', 'home'))!.data;
+---
+<Base title={`${note.data.title}: notes by Cosmin Ion`} description={`Notes on ${note.data.title}, by Cosmin Ion.`}>
+  <main id="main" class="wrap doc note">
+    <header>
+      <h1>{note.data.title}</h1>
+      <p class="facts"><a href="/notes/">{note.data.subject}</a>, last changed on <time datetime={note.data.updated.toISOString().slice(0, 10)}>{day(note.data.updated)}</time></p>
+    </header>
+    <Content />
+    {note.data.subject === 'Networking' && course && <p class="credit">Written while following {course}. The words are mine. The course’s pictures are left out.</p>}
+    {next && <p class="next">Next: <a href={`/notes/${next.id}/`}>{next.data.title}</a></p>}
+  </main>
+</Base>

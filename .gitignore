@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.astro/
+.env
+.leak-denylist
+CLAUDE.local.md
+test-results/
+playwright-report/
+.playwright-mcp/
+.test-dist/
