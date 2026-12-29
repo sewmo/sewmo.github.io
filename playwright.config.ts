@@ -1,7 +1,10 @@
+import { availableParallelism, totalmem } from 'node:os';
 import { defineConfig, devices } from '@playwright/test';
 const port = 4331, size = { viewport: { width: 1440, height: 900 } };
+// Each browser needs about 2 GB of memory and two processor cores.
+const workers = Math.max(1, Math.min(6, Math.floor(totalmem() / 2 ** 31), Math.floor(availableParallelism() / 2)));
 export default defineConfig({
-  testDir: 'tests/e2e', fullyParallel: true, workers: process.env.CI ? 2 : 6, forbidOnly: !!process.env.CI, reporter: 'line', timeout: 20_000,
+  testDir: 'tests/e2e', fullyParallel: true, workers, forbidOnly: !!process.env.CI, reporter: 'line', timeout: 20_000,
   use: { baseURL: `http://localhost:${port}` },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'], ...size } }, { name: 'firefox', use: { ...devices['Desktop Firefox'], ...size } }],
   webServer: {
