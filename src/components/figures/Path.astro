@@ -1,0 +1,6 @@
+---
+/** Steps joined by the pair. The text is a list that starts each step with its name in bold. */
+interface Props { html: string }
+const steps = [...Astro.props.html.matchAll(/<li>([\s\S]*?)<\/li>/g)].map((m) => m[1]!);
+---
+<div class="path"><svg class="wire" aria-hidden="true"></svg><ol>{steps.map((s) => <li set:html={s} />)}</ol></div>

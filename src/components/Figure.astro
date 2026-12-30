@@ -1,0 +1,18 @@
+---
+/** The figures that a text can ask for with <figure data-show="name">. */
+import Days from './figures/Days.astro';
+import Ends from './figures/Ends.astro';
+import Map from './figures/Map.astro';
+import Packet from './figures/Packet.astro';
+import Path from './figures/Path.astro';
+import Scan from './figures/Scan.astro';
+interface Props { show: string; html: string }
+const { show, html } = Astro.props;
+if (!['days', 'ends', 'map', 'packet', 'path', 'scan'].includes(show)) throw new Error(`There is no figure called "${show}"`);
+---
+{show === 'days' && <Days html={html} />}
+{show === 'ends' && <Ends html={html} />}
+{show === 'map' && <Map />}
+{show === 'packet' && <Packet html={html} />}
+{show === 'path' && <Path html={html} />}
+{show === 'scan' && <Scan />}

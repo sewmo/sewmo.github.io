@@ -1,0 +1,34 @@
+---
+/** The main services of the homelab. Cells are row and column. Only services that the site may name. */
+const colours = { orange: '#bf5000', green: '#1f7a45', blue: '#1d5fa8' };
+type Route = keyof typeof colours;
+const groups: { name: string; zone: string; apart?: boolean; services: [name: string, text: string, cell: string, route?: Route][] }[] = [
+  { name: 'Honeypot, kept apart', zone: '1/1/2/3', apart: true, services: [['Cowrie', 'fake SSH server', '1/1', 'orange'], ['Alloy', 'ships the logs', '1/2', 'orange']] },
+  { name: 'Small containers', zone: '3/1/4/4', services: [['WireGuard', 'VPN', '3/1', 'blue'], ['Pi-hole', 'DNS and DHCP', '3/2', 'blue'], ['Nginx Proxy Manager', 'reverse proxy', '3/3', 'blue']] },
+  {
+    name: 'Virtual machine for Docker', zone: '1/4/4/7', services: [
+      ['Loki', 'keeps logs', '1/4', 'orange'], ['Grafana', 'dashboards', '1/5', 'orange'],
+      ['Exporters', 'publish metrics', '2/4', 'green'], ['Prometheus', 'keeps metrics', '2/5', 'green'], ['Alertmanager', 'sends alerts to Discord', '2/6', 'green'],
+      ['BookStack', 'my notes', '3/4', 'blue'], ['Seafile', 'my files', '3/5'], ['Kiwix', 'offline wiki', '3/6'],
+    ],
+  },
+];
+const key: [Route, string][] = [['orange', 'a break-in attempt'], ['green', 'a warning'], ['blue', 'me, away from home']];
+---
+<div class="map">
+  <svg aria-hidden="true"></svg>
+  <span class="from" style={`--r:${colours.orange}`}>Anyone on the internet</span>
+  <span class="from" style={`--r:${colours.blue}`}>Me, away from home</span>
+  <div class="floor">
+    {groups.map((g) => <div class:list={['zone', g.apart && 'apart']} style={`grid-area:${g.zone}`} aria-hidden="true"><small>{g.name}</small></div>)}
+    {groups.map((g) => (
+      <div class:list={['group', g.apart && 'apart']} role="group" aria-label={g.name}>
+        <small aria-hidden="true">{g.name}</small>
+        {g.services.map(([name, text, cell, route]) => (
+          <div class="svc" data-service={name} style={`grid-area:${cell}${route ? `;--r:${colours[route]}` : ''}`}><i></i><b>{name}</b><span>{text}</span></div>
+        ))}
+      </div>
+    ))}
+    <p class="key">{key.map(([route, text]) => <span><i style={`--r:${colours[route]}`}></i>{text}</span>)}</p>
+  </div>
+</div>

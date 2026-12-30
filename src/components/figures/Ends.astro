@@ -1,0 +1,7 @@
+---
+/** Two ends of a connection, joined by the pair. The text holds two "### " with a code block each, and may end with a remark. */
+interface Props { html: string }
+const [one = '', other = ''] = Astro.props.html.split(/(?=<h3[ >])/).filter((s) => s.trim()), end = other.indexOf('</pre>') + 6;
+---
+<div class="ends"><svg class="wire" aria-hidden="true"></svg><div set:html={one} /><div set:html={other.slice(0, end)} /></div>
+<div class="note" set:html={other.slice(end)} />

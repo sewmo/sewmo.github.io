@@ -1,14 +1,9 @@
 import { unified } from '@astrojs/markdown-remark';
 import { defineConfig } from 'astro/config';
 
-/** Side notes are remarks. Without this, screen readers list each one as a main region of the page. */
-const sideNotes = () => (tree) => {
-  // HTML written inside Markdown is still plain text at this point.
-  for (const node of tree.children) if (node.type === 'raw') node.value = node.value.replace('<aside>', '<aside role="note">');
-};
-
-/** Wide tables scroll inside the page instead of stretching it. */
-const scrollTables = () => (tree) => {
+/** Wide tables in notes scroll inside the page instead of stretching it. The project pages lay theirs out themselves. */
+const scrollTables = () => (tree, file) => {
+  if (!file.path?.includes('/notes/')) return;
   let count = 0;
   // An empty corner above the row names isn't a heading.
   const corners = (node) => { for (const c of node.children ?? []) { if (c.tagName === 'th' && !c.children.length) c.tagName = 'td'; corners(c); } };
@@ -25,7 +20,7 @@ export default defineConfig({
   markdown: {
     shikiConfig: { theme: 'github-light-high-contrast' },
     // Quotes are curled. Hyphens stay, because command options contain them.
-    processor: unified({ rehypePlugins: [scrollTables, sideNotes], smartypants: { dashes: false, ellipses: false, backticks: false } }),
+    processor: unified({ rehypePlugins: [scrollTables], smartypants: { dashes: false, ellipses: false, backticks: false } }),
   },
   devToolbar: { enabled: false },
 });

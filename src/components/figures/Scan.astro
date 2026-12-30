@@ -1,0 +1,10 @@
+---
+const ports = [0, 1, 2, 3, 4, 5];
+---
+<div class="scan" role="img" aria-label="Six silent ports tried one after another take six waiting times. Tried together, they take one.">
+  <p>Six silent ports, one after another</p>
+  <div>{ports.map((p) => <i style={`margin-left:${(100 * p) / 6}%`} />)}</div>
+  <p>The same six, started together</p>
+  <div>{ports.map(() => <i />)}</div>
+</div>
+<p class="note">Time runs from left to right. Each bar is one full waiting time.</p>

@@ -1,7 +1,7 @@
 /** Stops a release that still has gaps, or drafts that visitors aren't told about. */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-const read = (f: string) => readFileSync(f, 'utf8');
-const files = ['src/content/home.yaml', ...readdirSync('src/content/projects').map((f) => `src/content/projects/${f}`)];
+const read = (f: string) => (existsSync(f) ? readFileSync(f, 'utf8') : '');
+const files = ['src/content/home.yaml', 'src/content/other.yaml', ...readdirSync('src/content/projects').map((f) => `src/content/projects/${f}`)];
 const drafts = files.filter((f) => /^draft:\s*true/m.test(read(f))), notice = /^draft_notice:\s*true/m.test(read(files[0]!));
 const problems = notice ? [] : drafts.map((f) => `${f} is still a draft`);
 if (notice && !drafts.length) problems.push('no draft is left, so delete "draft_notice: true" from src/content/home.yaml');

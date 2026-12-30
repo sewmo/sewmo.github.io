@@ -31,12 +31,14 @@ const url = new URL(Astro.url.pathname, Astro.site);
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
-    {draft_notice && <aside class="notice" aria-label="Draft"><p>This website is a draft. I’m still revising it.</p></aside>}
-    <header class="top">
-      {home ? <span class="who">{person.handle}</span> : <a class="who" href="/">{person.name}</a>}
-      <nav aria-label="Main"><a href="/#projects">Projects</a>{hasNotes && <a href="/notes/">Notes</a>}<a href="/#contact">Contact</a></nav>
-    </header>
-    <slot />
-    <footer class="end"><p>Website designed and built with Claude. The projects and notes are mine unless a page says otherwise.</p></footer>
+    {draft_notice && <aside class="notice" aria-label="Draft"><p>This website is a draft. I still have to rewrite its text.</p></aside>}
+    <div class="wrap">
+      <header class="top">
+        {home ? <h1>{person.name}</h1> : <a class="who" href="/">{person.name}</a>}
+        <nav aria-label="Main"><a href="/#projects">Projects</a>{hasNotes && <a href="/notes/">Notes</a>}<a href="/#contact">Contact</a></nav>
+      </header>
+      <slot />
+      <footer>Website designed and built with Claude. The projects and notes are mine unless a page says otherwise.</footer>
+    </div>
   </body>
 </html>

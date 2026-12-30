@@ -5,11 +5,11 @@ import { bySubject, day } from '../../lib/notes.ts';
 const groups = bySubject(await getCollection('notes'));
 ---
 <Base title="Notes by Cosmin Ion" description="Notes on Linux, networking and system administration, written while learning.">
-  <main id="main" class="wrap">
-    <header class="opening"><h1>Notes</h1><p class="lead">What I write down while I learn, in my own words and without AI. They change as I understand more.</p></header>
+  <main id="main" class="page text">
+    <header><h1>Notes</h1><p>What I write down while I learn, in my own words and without AI. They change as I understand more.</p></header>
     {groups.length === 0 && <p>No notes are published yet.</p>}
     {groups.map(([subject, notes]) => (
-      <section class="part">
+      <section>
         <h2>{subject}</h2>
         <ul class="index">{notes.map((n) => <li><a href={`/notes/${n.id}/`}>{n.data.title}</a><time datetime={n.data.updated.toISOString().slice(0, 10)}>{day(n.data.updated)}</time></li>)}</ul>
       </section>

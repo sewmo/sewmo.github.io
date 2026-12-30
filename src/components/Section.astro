@@ -1,0 +1,19 @@
+---
+import Figure from './Figure.astro';
+import type { Section } from '../lib/sections.ts';
+interface Props { section: Section; first?: boolean }
+const { section: { id, heading, blocks }, first = false } = Astro.props;
+---
+<h2 id={id} class:list={[first && 'big']} set:html={heading} />
+{blocks.map((b) => {
+  if ('show' in b) return <div class="figure"><Figure {...b} /></div>;
+  const table = b.main.includes('<table');
+  if (b.columns.length) return <div class="half">{b.columns.map((c) => <div class="read" set:html={c} />)}</div>;
+  if (!b.side.length) return <div class:list={['read', table && 'wide']} set:html={b.main} />;
+  return (
+    <div class={table ? 'two' : 'half pair'}>
+      <div class="read" set:html={b.main} />
+      <div class="side">{b.side.map((s) => (typeof s === 'string' ? <Fragment set:html={s} /> : <Figure {...s} />))}</div>
+    </div>
+  );
+})}

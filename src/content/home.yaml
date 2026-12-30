@@ -6,31 +6,59 @@ draft: true
 # Delete it when no draft is left.
 draft_notice: true
 
+# Under your name. Search engines and shared links show the first one too.
 lead: I run a Linux homelab, write network tools in C, and record what attackers do to a server I left out for them.
-facts: Self-taught, in Romania, studying for the CCNA. Open to internships, mentorship and part-time work, mostly remote.
+open: Open to internships, mentorship and part-time work, mostly remote.
+about: Self-taught, in Romania, studying for the CCNA.
+
+# The three paths through the server. Each has four stops, because the drawing has room for four.
+# group: the label at the right edge. apart: how many stops stand in the dashed frame. side: beside the line instead of on it.
+paths:
+  - pair: orange
+    label: a break-in attempt
+    event: A bot finds the server and tries a password.
+    apart: 2
+    stops:
+      - { name: Cowrie, text: Plays along and records what the bot types., group: "Honeypot, kept apart" }
+      - { name: Alloy, text: Sends the log to Loki. }
+      - { name: Loki, text: Keeps the logs., group: Virtual machine for Docker }
+      - { name: Grafana, text: I read the session here. }
+  - pair: green
+    label: a warning
+    event: A disk is filling up, for example.
+    stops:
+      - { name: Exporters, text: "Publish numbers about the host, the containers and Proxmox.", group: Virtual machine for Docker }
+      - { name: Prometheus, text: Collects them. }
+      - { name: Grafana, text: Draws them., side: true }
+      - { name: Alertmanager, text: "Takes over when a rule is broken, and I get a message on Discord." }
+  - pair: blue
+    label: me, away from home
+    event: I want to open my notes.
+    stops:
+      - { name: WireGuard, text: I connect through its tunnel., group: Small containers }
+      - { name: Pi-hole, text: Looks up the name I asked for. }
+      - { name: Nginx Proxy Manager, text: Finds the right service. }
+      - { name: BookStack, text: My notes open., group: Virtual machine for Docker }
+
+# A link looks like this: [words](address)
+finding: From 26 November to 29 December, the command bots typed most often on my honeypot was “uname”. They use it to find out which system they’ve reached. [See what else they do](/projects/honeypot/)
 
 progress:
   title: The Packet Ledger
-  text:
-    - An independent security research publication, based on what my honeypot records. The website is finished. I directed its design, and Claude built it. The backend comes next, and I’ll write it myself, in Python. It will turn raw attack logs into weekly statistics.
-    - After that I plan to analyse captured malware, write YARA rules that detect it, and publish a first investigation.
+  text: A security research publication, based on what my honeypot records. I directed the design of its website, and Claude built it. The backend comes next, and I’ll write it myself, in Python.
 
-ccna:
-  - I keep written notes as I study. So far they cover cables and interfaces, the network models, Ethernet switching, IPv4 addressing, switch configuration and the IPv4 header.
+ccna: I keep written notes as I study. So far they cover cables and interfaces, the network models, Ethernet switching, IPv4 addressing, switch configuration and the IPv4 header.
 
 # The course your CCNA notes follow, for the credit under each networking note. For example: Name of the course, by its author
 course: the CCNA course by Jeremy’s IT Lab
 
 skills:
   - name: Linux
-    detail: Debian and Arch, users and permissions, storage with LVM, cron, shell
+    detail: Debian and Arch, users and permissions, LVM, cron, shell, Proxmox, LXC, Docker Compose
     proof: [{ text: Homelab, href: /projects/homelab/ }]
   - name: Networking
     detail: TCP/IP, IPv4 addressing, Ethernet switching, DNS, DHCP, VPN
     proof: [{ text: pcap, href: /projects/pcap/ }, { text: Homelab, href: /projects/homelab/ }]
-  - name: Virtual machines and containers
-    detail: Proxmox, LXC, Docker Compose
-    proof: [{ text: Homelab, href: /projects/homelab/ }]
   - name: Monitoring and logs
     detail: Prometheus, Alertmanager, Grafana, Loki, Alloy
     proof: [{ text: Homelab, href: /projects/homelab/ }, { text: Honeypot, href: /projects/honeypot/ }]
@@ -44,26 +72,6 @@ skills:
     detail: Fluent. I write all my technical notes in English, by myself and without AI
     proof: [{ text: Notes, href: /notes/ }]
 
-smaller:
-  - name: exportd
-    href: https://github.com/sewmo/exportd
-    text: A metrics exporter in C. Its web server works, the metrics are next
-  - name: esp32-dht-mqtt
-    href: https://github.com/sewmo/esp32-dht-mqtt
-    text: A temperature and humidity sensor that reports over encrypted MQTT
-  - name: bare-bones-os
-    href: https://github.com/sewmo/bare-bones-os
-    text: A tiny x86 kernel that boots and prints, built from the OSDev tutorial
-  - name: Games and simulations
-    href: https://github.com/sewmo?tab=repositories
-    text: Chess, Minesweeper, falling sand and a Mandelbrot viewer. This is how I learned C and C++
+others: "There are also [smaller projects and things built with Claude](/projects/other/): a metrics exporter, a temperature sensor, a tiny kernel, some games, a marketplace monitor and a prototype AI tutor."
 
-claude:
-  intro: For these, I decided what to build, set the rules and tested the result. Claude, an AI model, wrote the code.
-  items:
-    - name: Market Monitor
-      text: Watches Romanian and international marketplaces, scores each listing for value, and alerts me about good deals.
-    - name: Tutoring platform
-      text: A prototype AI tutor for the Romanian 8th grade exams. It asks questions before it gives answers.
-
-contact: I’d like to learn from experienced people and contribute to real projects. I’m open to internships, mentorship and part-time work, mostly remote and occasionally on site in Romania.
+contact: Open to remote work, and occasionally on site in Romania.

@@ -1,68 +1,75 @@
 ---
 import { getCollection, getEntry } from 'astro:content';
 import Base from '../layouts/Base.astro';
-import Lab from '../components/Lab.astro';
 import { person } from '../lib/person.ts';
+import { links } from '../lib/sections.ts';
 const home = (await getEntry('home', 'home'))!.data;
 const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
 const hasNotes = (await getCollection('notes')).length > 0;
+/** Keeps words such as part-time in one piece. */
+const whole = (text: string) => links(text).replace(/[\p{L}]+(?:-[\p{L}]+)+/gu, '<span class="nb">$&</span>');
+const github = person.github.replace('https://', '');
 ---
 <Base title={`${person.name}: Linux, networking and security`} description={home.lead} home>
-  <main id="main" class="wrap">
-    <div class="hero">
-      <h1 class="name">{person.name}</h1>
+  <main id="main">
+    <div class="intro">
+      <p class="say">{home.lead}</p>
       <div>
-        <p class="lead">{home.lead}</p>
-        <p class="facts">{home.facts}</p>
-        <p class="paper">{person.email}, {person.github.replace('https://', '')}, {person.site.replace('https://', '')}</p>
+        <p class="open" set:html={whole(home.open)} />
+        <p class="about">{home.about}</p>
+        <p class="links"><a href={`mailto:${person.email}`}>Email</a><a href={person.github}>{github}</a></p>
+        <p class="paper">{person.email}, {github}, {person.site.replace('https://', '')}</p>
       </div>
     </div>
-    <div class="run" data-cable>
-      <svg class="cable" aria-hidden="true" fill="none"></svg>
-      <Lab>
-        <section id="projects">
-          <h2 class="sr">Projects</h2>
-          {projects.map(({ id, data: p }) => (
-            <article style={`--c:var(--${p.pair})`}>
-              <h3 data-pair={p.pair}><a href={`/projects/${id}/`}>{p.title}</a></h3>
-              <p class="what">{p.what}</p>
-              <p>{p.summary}</p>
-              <p class="state">{p.status}</p>
-            </article>
-          ))}
-        </section>
-      </Lab>
+    <div class="rig">
+      <div class="machine">
+        <fieldset class="follow">
+          <legend>Follow</legend>
+          {home.paths.map((p, i) => <label><input type="radio" name="path" value={p.pair} checked={i === 0} /><span class="opt"><b>{p.label}</b></span></label>)}
+        </fieldset>
+        <p class="chosen" aria-live="polite">{home.paths.map((p) => <span class="event" data-path={p.pair}>{p.event}</span>)}</p>
+        <div class="case">
+          <svg aria-hidden="true"></svg>
+          <div class="inside" aria-live="polite">
+            <p class="cap">My server, a Dell OptiPlex running Proxmox</p>
+            {home.paths.map((p) => (
+              <ol class="stops" data-path={p.pair} data-pair={p.pair}>
+                {p.stops.map((s, i) => (
+                  <li class:list={['stop', s.side && 'side', p.apart && i < p.apart && 'apart']}><i></i><b>{s.name}</b><span>{s.text}</span>{s.group && <small>{s.group}</small>}</li>
+                ))}
+              </ol>
+            ))}
+          </div>
+        </div>
+      </div>
+      <div class="projects" id="projects">
+        {projects.map(({ id, data: p }) => (
+          <article class={p.pair}>
+            <span class="jack"></span>
+            <h2><a href={`/projects/${id}/`}>{p.title}</a></h2>
+            <p>{p.summary}</p>
+            <p class="fact">{p.fact}</p>
+          </article>
+        ))}
+      </div>
+      <svg class="over" aria-hidden="true"></svg>
     </div>
-    <section class="part">
-      <h2>In progress</h2>
-      <div><h3>{home.progress.title}</h3>{home.progress.text.map((t) => <p>{t}</p>)}</div>
-    </section>
-    <section class="part">
-      <h2>Studying for the CCNA</h2>
-      <div>{home.ccna.map((t) => <p>{t}</p>)}{hasNotes && <p class="screen"><a href="/notes/">Read my notes</a></p>}</div>
-    </section>
-    <section class="part">
+    <p class="finding" set:html={links(home.finding)} />
+    <div class="now">
+      <section><h2>In progress: {home.progress.title}</h2><p class="read">{home.progress.text}</p></section>
+      <section><h2>Studying for the CCNA</h2><p class="read">{home.ccna}{hasNotes && <Fragment> <a class="screen" href="/notes/">Read my notes</a></Fragment>}</p></section>
+    </div>
+    <section class="skills">
       <h2>What I can do<span class="screen">, and where to check</span></h2>
-      <dl class="skills">
+      <dl>
         {home.skills.map((s) => <div><dt>{s.name}</dt><dd>{s.detail}</dd><dd class="proof">{s.proof.filter((l) => hasNotes || l.href !== '/notes/').map((l) => <a href={l.href}>{l.text}</a>)}</dd></div>)}
       </dl>
     </section>
-    <section class="part">
-      <h2>Smaller projects</h2>
-      <ul class="small">{home.smaller.map((s) => <li><a href={s.href}>{s.name}</a><span>{s.text}</span></li>)}</ul>
-    </section>
-    <section class="part">
-      <h2>Built with Claude</h2>
-      <div><p>{home.claude.intro}</p><ul class="small">{home.claude.items.map((s) => <li><b>{s.name}</b><span>{s.text}</span></li>)}</ul></div>
-    </section>
-    <section class="part screen" id="contact">
-      <h2>Contact</h2>
-      <div>
-        <p>{home.contact}</p>
-        <p><a class="mail" href={`mailto:${person.email}`}>{person.email}</a></p>
-        <p><a href={person.github}>{person.github.replace('https://', '')}</a></p>
-      </div>
+    <p class="others" set:html={links(home.others)} />
+    <section class="contact screen" id="contact">
+      <div><h2>Contact</h2><p>{home.contact}</p></div>
+      <div><p class="mail"><a href={`mailto:${person.email}`}>{person.email}</a></p><p><a href={person.github}>{github}</a></p></div>
     </section>
   </main>
 </Base>
-<script>import '../scripts/cable.ts';</script>
+<script>import '../scripts/home.ts';</script>

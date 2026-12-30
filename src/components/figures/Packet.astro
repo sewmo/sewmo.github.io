@@ -1,0 +1,19 @@
+---
+/** An invented packet with addresses reserved for documentation. Its lengths and checksums are right, so change them together. */
+interface Props { html: string }
+const layers: { id: string; name: string; bytes: string; fields: [label: string, text: string, code?: string][] }[] = [
+  { id: 'e', name: 'Ethernet, 14 bytes', bytes: '00005e005302 00005e005301 0800', fields: [['To', '', '00:00:5e:00:53:02'], ['From', '', '00:00:5e:00:53:01'], ['Carries', 'IPv4', '08 00']] },
+  { id: 'i', name: 'IPv4, 20 bytes', bytes: '45000038 1c464000 40063228 c000020a c6336414', fields: [['Length', '56 bytes in total'], ['Carries', 'TCP', '06'], ['Checksum', '', '32 28'], ['From', '192.0.2.10'], ['To', '198.51.100.20']] },
+  { id: 't', name: 'TCP, 20 bytes', bytes: 'c0a80539 3a1f0c51 7be20490 5018faf0 4a070000', fields: [['From port', '49320'], ['To port', '1337'], ['Checksum', '', '4a 07']] },
+  { id: 'p', name: 'Payload, 16 bytes', bytes: '48656c6c6f2066726f6d20706361740a', fields: [['Text', '“Hello from pcat”, line break']] },
+];
+---
+<ol class="bytes" aria-label="The bytes of the example packet, in hexadecimal">
+  {layers.flatMap(({ id, bytes }) => bytes.replaceAll(' ', '').match(/../g)!.map((b) => <li class={id}>{b}</li>))}
+</ol>
+<div class="fields">
+  {layers.map(({ id, name, fields }) => (
+    <div class={id}><h3>{name}</h3><dl>{fields.map(([label, text, code]) => <Fragment><dt>{label}</dt><dd>{text} {code && <code>{code}</code>}</dd></Fragment>)}</dl></div>
+  ))}
+</div>
+<div class="note" set:html={Astro.props.html} />

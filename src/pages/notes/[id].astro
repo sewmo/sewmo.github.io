@@ -9,10 +9,10 @@ const { note, next } = Astro.props, { Content } = await render(note);
 const { course } = (await getEntry('home', 'home'))!.data;
 ---
 <Base title={`${note.data.title}: notes by Cosmin Ion`} description={`Notes on ${note.data.title}, by Cosmin Ion.`}>
-  <main id="main" class="wrap doc note">
+  <main id="main" class="page text">
     <header>
       <h1>{note.data.title}</h1>
-      <p class="facts"><a href="/notes/">{note.data.subject}</a>, last changed on <time datetime={note.data.updated.toISOString().slice(0, 10)}>{day(note.data.updated)}</time></p>
+      <p class="about"><a href="/notes/">{note.data.subject}</a>, last changed on <time datetime={note.data.updated.toISOString().slice(0, 10)}>{day(note.data.updated)}</time></p>
     </header>
     <Content />
     {note.data.subject === 'Networking' && course && <p class="credit">Written while following {course}. The words are mine. The course’s pictures are left out.</p>}

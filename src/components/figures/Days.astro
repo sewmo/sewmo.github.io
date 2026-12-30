@@ -1,0 +1,13 @@
+---
+/** Login attempts per day, from 26 November to 29 December 2026, in % of the busiest day. Counted by Claude from the logs in Loki. */
+import days from './days.json';
+interface Props { html: string }
+const { html } = Astro.props, peak = days.indexOf(100), gap = days.indexOf(0), share = (i: number) => `${(100 * i) / days.length}%`;
+---
+<div class="days" style={`--n:${days.length}`} role="img" aria-label="Login attempts per day. The highest day is 8 December, with 23,698. Nothing was recorded from 13 to 16 December.">
+  {days.map((d) => <i style={`height:${d}%`} />)}
+  <span class="peak" style={`left:${share(peak + 1)}`}>23,698 on 8 December</span>
+  <span class="gap" style={`left:${share(gap)}`}>Nothing recorded</span>
+</div>
+<div class="axis"><span>26 November</span><span>29 December</span></div>
+<div class="note" set:html={html} />

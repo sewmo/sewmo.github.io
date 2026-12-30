@@ -1,0 +1,21 @@
+---
+import { getEntry } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+const { intro, smaller, claude } = (await getEntry('other', 'other'))!.data;
+---
+<Base title="Other projects by Cosmin Ion" description={intro}>
+  <main id="main" class="page">
+    <div class="lead plain"><h1>Other projects</h1><p class="read">{intro}</p></div>
+    <div class="row half">
+      <section>
+        <h2>Smaller projects</h2>
+        <ul class="list">{smaller.map((s) => <li><a href={s.href}>{s.name}</a><p>{s.text}</p></li>)}</ul>
+      </section>
+      <section>
+        <h2>Built with Claude</h2>
+        <ul class="list">{claude.items.map((s) => <li><b>{s.name}</b><p>{s.text}</p></li>)}</ul>
+        <p class="after">{claude.note}</p>
+      </section>
+    </div>
+  </main>
+</Base>

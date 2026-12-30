@@ -12,8 +12,13 @@ The source of my personal website, <https://sewmo.github.io>. A static site made
 | `npm run verify` | Runs every check |
 | `npm run build` | Builds the site for publishing. Refuses private details, and drafts unless every page says so |
 
-**Where the text is:** the home page in `src/content/home.yaml`, the projects in `src/content/projects/`. Notes are
-edited in BookStack, never here, because the next `npm run notes` would replace the change.
+**Where the text is:** the home page in `src/content/home.yaml`, the projects in `src/content/projects/`, the page with the
+other projects in `src/content/other.yaml`. The words in the map of the homelab are in `src/components/figures/Map.astro`.
+Notes are edited in BookStack, never here, because the next `npm run notes` would replace the change.
+
+**How a project's text becomes its page:** write plain Markdown. `## ` starts a section, and what comes before the first one
+is the opening. Text inside `<aside>` stands on the right, and `<figure data-show="…">` places a figure. The full rules are at the
+top of `src/lib/sections.ts`.
 
 **Drafts:** a text marked `draft: true` is only published while `draft_notice: true` in `src/content/home.yaml` shows a line about
 it on every page.

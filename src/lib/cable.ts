@@ -1,33 +1,13 @@
-/**
- * Shared by the build and the browser. Draws twisted pairs as in an Ethernet cable: one solid wire and one white wire with a stripe.
- */
+/** Draws the twisted pairs of the share picture: one solid wire and one white wire with a stripe. The site itself uses src/scripts/draw.ts. */
 export type Pair = 'blue' | 'orange' | 'green' | 'brown';
-export const pairs: Record<Pair, string> = { blue: '#1F5FA8', orange: '#BD5209', green: '#1D7A47', brown: '#7C4A2D' };
+const pairs: Record<Pair, string> = { blue: '#1F5FA8', orange: '#BD5209', green: '#1D7A47', brown: '#7C4A2D' };
 /** Real cables twist each pair at a different rate, so that they disturb each other less. */
-export const pitch: Record<Pair, number> = { orange: 52, green: 40, blue: 46, brown: 58 };
+const pitch: Record<Pair, number> = { orange: 52, green: 40, blue: 46, brown: 58 };
 
 type Point = [number, number];
 interface Line { at: (s: number) => { p: Point; n: Point }; length: number }
 
 const f = (n: number) => n.toFixed(1);
-
-/** Straight down, a quarter turn, then right. */
-export function elbow(x: number, drop: number, r: number, right: number): Line {
-  const v = drop - r, arc = (Math.PI / 2) * r, h = right - x - r;
-  return {
-    length: v + arc + h,
-    at(s) {
-      if (s <= v) return { p: [x, s], n: [1, 0] };
-      if (s <= v + arc) {
-        const a = (s - v) / r;
-        return { p: [x + r - r * Math.cos(a), v + r * Math.sin(a)], n: [Math.cos(a), -Math.sin(a)] };
-      }
-      return { p: [x + r + (s - v - arc), drop], n: [0, -1] };
-    },
-  };
-}
-export const down = (x: number, length: number): Line => ({ length, at: (s) => ({ p: [x, s], n: [1, 0] }) });
-export const across = (y: number, length: number): Line => ({ length, at: (s) => ({ p: [s, y], n: [0, -1] }) });
 
 interface Options { pair: Pair; ground: string; amp?: number; wire?: number; from?: number; to?: number; ends?: number; scale?: number }
 
@@ -70,8 +50,6 @@ export function twist(line: Line, { pair, ground, amp = 5, wire = 7.4, scale = 1
   return out.join('');
 }
 
-export const uri = (svg: string) => `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
-
 /** A line through any points, evenly walkable. */
 export function trace(pts: Point[]): Line {
   const at: number[] = [0];
@@ -97,7 +75,3 @@ export function sway([x0, y0]: Point, [x1, y1]: Point): Point[] {
     return [x0 + (x1 - x0) * e, y0 + (y1 - y0) * t] as Point;
   });
 }
-
-/** Points along a quarter turn that starts downwards and ends to the right. */
-export const turn = (x: number, y: number, r: number): Point[] =>
-  Array.from({ length: 19 }, (_, i) => { const a = (Math.PI / 2) * (i / 18); return [x + r - r * Math.cos(a), y + r * Math.sin(a)] as Point; });
